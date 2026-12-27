@@ -11,6 +11,7 @@
 body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,"Segoe UI",sans-serif; }
 header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; padding:16px 24px; background:var(--card); border-bottom:1px solid var(--line); }
 h1 { font-size:20px; margin:0; } h2 { font-size:16px; margin:0 0 12px; }
+#pending { padding:10px 24px; background:#c22525; color:#fff; font-weight:600; } #pending:empty { display:none; }
 main { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr); gap:20px; padding:20px 24px; max-width:1400px; margin:auto; }
 @media (max-width:900px) { main { grid-template-columns:minmax(0,1fr); padding:16px; } }
 section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; min-width:0; }
@@ -29,11 +30,14 @@ ul { list-style:none; margin:0; padding:0; max-height:70vh; overflow:auto; }
 li { display:grid; grid-template-columns:104px minmax(0,1fr); gap:12px; padding:12px 0; border-top:1px solid var(--line); }
 li img { width:104px; border-radius:4px; display:block; } li p { margin:0; overflow-wrap:anywhere; } .small { font-size:14px; color:var(--muted); }
 .level { font-weight:600; color:var(--warn); } .level.FALLEN { color:var(--bad); }
+#phone { margin:10px 0 0; display:flex; flex-wrap:wrap; gap:10px; align-items:center; } #phone.error { color:var(--bad); font-weight:600; }
+#phone button { padding:4px 10px; font-size:14px; }
 li button { margin-top:6px; padding:4px 10px; font-size:14px; }
 </style>
 </head>
 <body>
 <header><h1>Giám sát té ngã</h1><div id="status" class="status" role="status">Chưa chạy</div></header>
+<div id="pending" role="alert"></div>
 <main>
 <section>
   <div class="screen" id="screen"><p>Bật camera hoặc chọn một video để bắt đầu.</p></div>
@@ -45,6 +49,7 @@ li button { margin-top:6px; padding:4px 10px; font-size:14px; }
     <label><input id="privacy" type="checkbox"> Chỉ hiện khung xương</label>
   </div>
   <p id="message" aria-live="polite"></p>
+  <div id="phone" class="small"><span id="phoneText"></span><button id="phoneTest" hidden>Gửi tin thử</button></div>
 </section>
 <section>
   <div class="head"><h2>Lịch sử cảnh báo <span id="waiting" class="small"></span></h2><button id="clear">Xóa hết</button></div>
@@ -54,7 +59,7 @@ li button { margin-top:6px; padding:4px 10px; font-size:14px; }
 <script>
 const $ = id => document.getElementById(id);
 const TEXT = { NORMAL:"Bình thường", SUSPECT:"Nghi té", FALLEN:"CÓ NGƯỜI TÉ NGÃ" };
-let running = false, lastEvent = null, lastState = null, busy = false, audio;
+let running = false, offline = false, lastEvent = null, lastState = null, busy = false, audio;
 
 function say(text, error=false) { $("message").textContent = text; $("message").classList.toggle("error", error); }
 function beep() {
@@ -96,6 +101,7 @@ async function load() {
   const d = await call("/api/events"), key = JSON.stringify(d);
   if (key === lastEvent) return; lastEvent = key;
   $("waiting").textContent = d.waiting ? `(${d.waiting} chưa xử lý)` : "";
+  $("pending").textContent = d.waiting ? `Có ${d.waiting} cảnh báo té ngã chưa xử lý. Hãy kiểm tra rồi bấm "Đánh dấu đã xử lý".` : "";
   $("clear").disabled = !d.events.length;
   if (d.events.length) $("events").replaceChildren(...d.events.map(row));
   else { const li = document.createElement("li"); li.style.display = "block"; li.className = "small"; li.textContent = "Chưa có cảnh báo nào."; $("events").replaceChildren(li); }
@@ -104,19 +110,31 @@ async function poll() {
   if (busy) return;
   try {
     const s = await call("/api/status");
+    if (offline) { offline = false; say(""); }
     $("method").options[0].disabled = !s.has_model; if (!s.has_model) $("method").value = "rules";
     $("stop").disabled = !s.running;
+    $("phone").classList.toggle("error", !!s.phone.error); $("phoneTest").hidden = !s.phone.people;
+    $("phoneText").textContent = s.phone.error ? "Lỗi gửi tin Zalo. " + s.phone.error
+      : s.phone.people ? `Khi có té ngã sẽ nhắn Zalo kèm ảnh cho ${s.phone.people} người.` : "Chưa cài gửi tin Zalo về điện thoại.";
     const box = $("status"); box.className = "status " + (s.running ? s.state : "");
     box.textContent = s.running ? TEXT[s.state] : "Chưa chạy";
     if (s.running && !running) show();
     if (!s.running && running) { running = false; say(s.error || "Đã dừng.", !!s.error); }
     if (s.running && s.state === "FALLEN" && lastState !== "FALLEN") beep();
     lastState = s.state; await load();
-  } catch (e) { say("Mất kết nối tới máy chủ.", true); }
+  } catch (e) {   // không để trạng thái cũ, kẻo người xem tưởng vẫn đang được giám sát
+    offline = true; say("Mất kết nối tới máy chủ.", true);
+    $("status").className = "status"; $("status").textContent = "Mất kết nối";
+  }
 }
 $("camera").onclick = () => start("/api/camera?" + query(), {method:"POST"}, "Đang mở camera…");
 $("file").onchange = e => { const f = e.target.files[0]; if (f) start(`/api/video?name=${encodeURIComponent(f.name)}&${query()}`, {method:"POST", body:f}, "Đang tải video lên…"); e.target.value = ""; };
 $("stop").onclick = async () => { try { await call("/api/stop", {method:"POST"}); } catch (e) { say(e.message, true); } poll(); };
+$("phoneTest").onclick = async () => {
+  $("phoneTest").disabled = true; say("Đang gửi tin thử…");
+  try { await call("/api/phone/test", {method:"POST"}); say("Đã gửi tin thử. Hãy xem Zalo trên điện thoại."); } catch (e) { say(e.message, true); }
+  $("phoneTest").disabled = false;
+};
 $("clear").onclick = async () => { if (confirm("Xóa toàn bộ lịch sử và ảnh cảnh báo?")) { await call("/api/events", {method:"DELETE"}); lastEvent = null; load(); } };
 poll(); setInterval(poll, 700);
 </script>

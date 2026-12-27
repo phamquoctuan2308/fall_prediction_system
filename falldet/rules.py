@@ -132,10 +132,14 @@ class FallDetector:
         return bool(flags) and sum(flags) / len(flags) >= self.cfg.confirm_ratio
 
     def _adopt(self, new_id: int, pose: Posture, t: float, current: set[int]) -> _Track:
-        """Tracker hay đổi ID khi người ngã. Nếu có track vừa mất ở gần đó thì nối tiếp."""
-        best, best_dist = None, 1.0
+        """Tracker hay đổi ID khi người ngã. Nếu có track vừa mất ở gần đó thì nối tiếp.
+
+        Track đang có cảnh báo chỉ được nối cho người cũng đang nằm. Người đang đứng có thể
+        là người khác đi tới; nối nhầm thì cảnh báo sẽ bị hủy khi người ngã còn trên sàn.
+        """
+        best, best_dist, lying = None, 1.0, self._is_lying(pose)
         for i, tr in self.tracks.items():
-            if i in current or self._expired(tr, t):
+            if i in current or self._expired(tr, t) or (tr.state is not State.NORMAL and not lying):
                 continue
             old = tr.history[-1][1]
             dist = math.hypot(pose.center_x - old.center_x, pose.center_y - old.center_y)

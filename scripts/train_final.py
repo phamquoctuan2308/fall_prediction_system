@@ -2,7 +2,7 @@
 
     python scripts/train_final.py --kind tcn
 
-Dùng 80% video của mọi phòng để huấn luyện, 20% để chọn ngưỡng. Bản này không còn
+Dùng 80% video của mọi nơi quay (trừ GMDCSA-24) để huấn luyện, 20% để chọn ngưỡng. Bản này không còn
 dữ liệu lạ để chấm; số liệu để báo cáo lấy từ scripts/experiments.py.
 """
 

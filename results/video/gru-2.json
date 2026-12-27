@@ -1,0 +1,272 @@
+[
+ {
+  "overall": {
+   "tp": 172,
+   "fn": 4,
+   "fp": 11,
+   "tn": 110,
+   "extra": 3,
+   "alarms": 20,
+   "recall": 0.9772727272727273,
+   "specificity": 0.9090909090909091,
+   "precision": 0.9398907103825137,
+   "f1": 0.958217270194986,
+   "alarms_per_hour": 23.994894419687387,
+   "delay": 0.53
+  },
+  "confirmed": {
+   "tp": 102,
+   "fn": 9,
+   "fp": 6,
+   "tn": 115,
+   "extra": 0,
+   "alarms": 6,
+   "recall": 0.918918918918919,
+   "specificity": 0.9504132231404959,
+   "precision": 0.9444444444444444,
+   "f1": 0.9315068493150684,
+   "alarms_per_hour": 8.397176060791416,
+   "delay": 2.550833333333333
+  },
+  "places": {
+   "cauca": {
+    "tp": 49,
+    "fn": 1,
+    "fp": 3,
+    "tn": 47,
+    "extra": 0,
+    "alarms": 3,
+    "recall": 0.98,
+    "specificity": 0.94,
+    "precision": 0.9423076923076923,
+    "f1": 0.9607843137254902,
+    "alarms_per_hour": 10.866831010715904,
+    "delay": 0.97
+   },
+   "coffee": {
+    "tp": 59,
+    "fn": 0,
+    "fp": 0,
+    "tn": 8,
+    "extra": 0,
+    "alarms": 0,
+    "recall": 1.0,
+    "specificity": 1.0,
+    "precision": 1.0,
+    "f1": 1.0,
+    "alarms_per_hour": 0.0,
+    "delay": 0.39999999999999947
+   },
+   "home": {
+    "tp": 34,
+    "fn": 3,
+    "fp": 1,
+    "tn": 22,
+    "extra": 3,
+    "alarms": 4,
+    "recall": 0.918918918918919,
+    "specificity": 0.9565217391304348,
+    "precision": 0.9714285714285714,
+    "f1": 0.9444444444444444,
+    "alarms_per_hour": 23.839415051389945,
+    "delay": 0.2916666666666665
+   },
+   "urfall": {
+    "tp": 30,
+    "fn": 0,
+    "fp": 7,
+    "tn": 33,
+    "extra": 0,
+    "alarms": 13,
+    "recall": 1.0,
+    "specificity": 0.825,
+    "precision": 0.8108108108108109,
+    "f1": 0.8955223880597015,
+    "alarms_per_hour": 117.62734584450403,
+    "delay": 0.666666666666667
+   }
+  },
+  "missed": [
+   "cauca-FallSittingS4",
+   "home1-10",
+   "home2-35",
+   "home1-16"
+  ],
+  "false": [
+   "cauca-KneelS1",
+   "home2-52",
+   "adl-32",
+   "adl-14",
+   "adl-33",
+   "cauca-KneelS8",
+   "cauca-PickupobjectS6",
+   "adl-30",
+   "adl-40",
+   "adl-36",
+   "adl-10"
+  ],
+  "confirmed_missed": [
+   "cauca-FallRightS4",
+   "cauca-FallSittingS4",
+   "coffee2-59",
+   "home1-17",
+   "coffee1-31",
+   "coffee1-14",
+   "home1-13",
+   "coffee1-15",
+   "home1-16"
+  ],
+  "confirmed_false": [
+   "home2-52",
+   "adl-32",
+   "adl-33",
+   "cauca-PickupobjectS6",
+   "adl-30",
+   "adl-10"
+  ],
+  "name": "gru",
+  "seed": 2,
+  "thresholds": [
+   0.35,
+   0.6499999999999999,
+   0.7,
+   0.8499999999999999,
+   0.8999999999999999
+  ]
+ },
+ {
+  "overall": {
+   "tp": 170,
+   "fn": 6,
+   "fp": 10,
+   "tn": 111,
+   "extra": 3,
+   "alarms": 13,
+   "recall": 0.9659090909090909,
+   "specificity": 0.9173553719008265,
+   "precision": 0.9444444444444444,
+   "f1": 0.9550561797752809,
+   "alarms_per_hour": 15.596681372796802,
+   "delay": 0.5999999999999996
+  },
+  "confirmed": {
+   "tp": 102,
+   "fn": 9,
+   "fp": 5,
+   "tn": 116,
+   "extra": 0,
+   "alarms": 5,
+   "recall": 0.918918918918919,
+   "specificity": 0.9586776859504132,
+   "precision": 0.9532710280373832,
+   "f1": 0.9357798165137615,
+   "alarms_per_hour": 6.99764671732618,
+   "delay": 2.550833333333333
+  },
+  "places": {
+   "cauca": {
+    "tp": 49,
+    "fn": 1,
+    "fp": 3,
+    "tn": 47,
+    "extra": 0,
+    "alarms": 3,
+    "recall": 0.98,
+    "specificity": 0.94,
+    "precision": 0.9423076923076923,
+    "f1": 0.9607843137254902,
+    "alarms_per_hour": 10.866831010715904,
+    "delay": 1.39
+   },
+   "coffee": {
+    "tp": 57,
+    "fn": 2,
+    "fp": 0,
+    "tn": 8,
+    "extra": 0,
+    "alarms": 0,
+    "recall": 0.9661016949152542,
+    "specificity": 1.0,
+    "precision": 1.0,
+    "f1": 0.9827586206896551,
+    "alarms_per_hour": 0.0,
+    "delay": 0.47999999999999865
+   },
+   "home": {
+    "tp": 34,
+    "fn": 3,
+    "fp": 1,
+    "tn": 22,
+    "extra": 3,
+    "alarms": 4,
+    "recall": 0.918918918918919,
+    "specificity": 0.9565217391304348,
+    "precision": 0.9714285714285714,
+    "f1": 0.9444444444444444,
+    "alarms_per_hour": 23.839415051389945,
+    "delay": 0.29166666666666696
+   },
+   "urfall": {
+    "tp": 30,
+    "fn": 0,
+    "fp": 6,
+    "tn": 34,
+    "extra": 0,
+    "alarms": 6,
+    "recall": 1.0,
+    "specificity": 0.85,
+    "precision": 0.8333333333333334,
+    "f1": 0.9090909090909091,
+    "alarms_per_hour": 54.28954423592494,
+    "delay": 0.7000000000000002
+   }
+  },
+  "missed": [
+   "cauca-FallSittingS4",
+   "coffee2-59",
+   "coffee1-14",
+   "home1-10",
+   "home2-35",
+   "home1-16"
+  ],
+  "false": [
+   "cauca-KneelS1",
+   "home2-52",
+   "adl-32",
+   "adl-33",
+   "cauca-KneelS8",
+   "cauca-PickupobjectS6",
+   "adl-30",
+   "adl-40",
+   "adl-36",
+   "adl-10"
+  ],
+  "confirmed_missed": [
+   "cauca-FallRightS4",
+   "cauca-FallSittingS4",
+   "coffee2-59",
+   "home1-17",
+   "coffee1-31",
+   "coffee1-14",
+   "home1-13",
+   "coffee1-15",
+   "home1-16"
+  ],
+  "confirmed_false": [
+   "adl-32",
+   "adl-33",
+   "cauca-PickupobjectS6",
+   "adl-30",
+   "adl-10"
+  ],
+  "name": "gru_lying",
+  "seed": 2,
+  "thresholds": [
+   0.49999999999999994,
+   0.6499999999999999,
+   0.7,
+   0.6499999999999999,
+   0.8999999999999999
+  ]
+ }
+]

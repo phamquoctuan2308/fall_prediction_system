@@ -1,6 +1,7 @@
 .venv/
 data/
 outputs/
+zalo.json
 weights/*
 !weights/fall_model.pt
 __pycache__/

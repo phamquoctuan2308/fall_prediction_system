@@ -6,6 +6,7 @@ Chỉ lắng nghe trên máy này (127.0.0.1) vì trang không có đăng nhập
 """
 
 import argparse
+import os
 import re
 import sqlite3
 import sys
@@ -27,12 +28,14 @@ from fastapi.staticfiles import StaticFiles
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from demo import draw  # noqa: E402
+from falldet.alerts import AlertFilter  # noqa: E402
+from falldet.phone import Phone, fall_message  # noqa: E402
 from falldet.pose import PoseTracker  # noqa: E402
 from falldet.rules import FallDetector, State  # noqa: E402
 from falldet.sequence import SequenceDetector  # noqa: E402
 from falldet.video import open_video  # noqa: E402
 
-DATA = ROOT / "outputs" / "web"
+DATA = Path(os.environ.get("FALLDET_DATA", ROOT / "outputs" / "web"))
 SHOTS, UPLOADS, DB = DATA / "snapshots", DATA / "uploads", DATA / "events.db"
 MODEL = ROOT / "weights" / "fall_model.pt"
 MAX_UPLOAD = 500 * 1024 * 1024
@@ -105,7 +108,7 @@ class Monitor:
 
     def _loop(self, cap, live: bool, name: str, detector: FallDetector, privacy: bool) -> None:
         video_fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
-        start, index, fps = time.perf_counter(), 0, 0.0
+        alerts, start, index, fps = AlertFilter(), time.perf_counter(), 0, 0.0
         while not self.stop_flag.is_set():
             tick = time.perf_counter()
             ok, frame = cap.read()
@@ -115,10 +118,12 @@ class Monitor:
                 return
             t = time.perf_counter() - start if live else index / video_fps
             persons = self.tracker(frame)
-            events = detector.update(persons, t)
+            events = alerts(detector.update(persons, t))
             view = draw(np.zeros_like(frame) if privacy else frame, persons, detector, fps)
             jpeg = cv2.imencode(".jpg", view, [cv2.IMWRITE_JPEG_QUALITY, 80])[1].tobytes()
             for e in events:
+                if e.state is State.FALLEN:  # mức nghi té còn hay báo nhầm nên không nhắn
+                    phone.notify(fall_message(live), jpeg)
                 self._save(e, jpeg, name)
             self.info["state"], self.info["fps"] = detector.alarm().name, round(fps, 1)
             self.jpeg, self.frame_id = jpeg, self.frame_id + 1
@@ -139,7 +144,7 @@ class Monitor:
 
 
 init_storage()
-monitor = Monitor()
+monitor, phone = Monitor(), Phone()
 app = FastAPI(title="Giám sát té ngã")
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
@@ -162,12 +167,13 @@ async def same_origin_only(request: Request, call_next):
 
 @app.get("/")
 def home():
-    return FileResponse(ROOT / "web" / "static" / "index.html")
+    # no-cache: trình duyệt phải hỏi lại máy chủ, nếu không có thể hiện trang cũ sau khi cập nhật
+    return FileResponse(ROOT / "web" / "static" / "index.html", headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/api/status")
 def status():
-    return monitor.info | {"has_model": MODEL.exists()}
+    return monitor.info | {"has_model": MODEL.exists(), "phone": phone.status()}
 
 
 @app.post("/api/camera")
@@ -206,6 +212,16 @@ async def start_video(request: Request, name: str, method: str = "model", privac
 @app.post("/api/stop")
 def stop():
     monitor.stop()
+    return {"ok": True}
+
+
+@app.post("/api/phone/test")
+def test_phone():
+    if not phone.status()["people"]:
+        raise HTTPException(400, "Chưa cài gửi tin Zalo. Chạy scripts/setup_zalo.py trước.")
+    phone.test()
+    if error := phone.status()["error"]:
+        raise HTTPException(502, f"Lỗi gửi tin Zalo. {error}")
     return {"ok": True}
 
 

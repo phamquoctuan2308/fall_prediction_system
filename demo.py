@@ -6,6 +6,7 @@
     python demo.py --source data/urfall/fall-01-cam0.mp4 --urfall --save outputs/fall-01.mp4
 
 Sự kiện được ghi vào outputs/events.csv, ảnh chụp lúc cảnh báo vào outputs/snapshots/.
+Nếu đã chạy scripts/setup_zalo.py, mỗi ca té ngã được nhắn qua Zalo kèm ảnh.
 """
 
 import argparse
@@ -20,7 +21,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
+from falldet.alerts import AlertFilter  # noqa: E402
 from falldet.features import KPT_CONF  # noqa: E402
+from falldet.phone import Phone, fall_message  # noqa: E402
 from falldet.pose import DEFAULT_WEIGHTS, SKELETON, PoseTracker  # noqa: E402
 from falldet.rules import FallDetector, State  # noqa: E402
 from falldet.video import open_video  # noqa: E402
@@ -102,6 +105,9 @@ def main() -> None:
         if not model.exists():
             raise SystemExit("Chưa có mô hình. Chạy scripts/train_final.py hoặc thêm --method rules.")
         detector = SequenceDetector.load(model)
+    alerts, phone, sending = AlertFilter(), Phone(), []
+    if not phone.status()["people"]:
+        print("Chưa cài gửi tin Zalo, sẽ không nhắn về điện thoại (xem scripts/setup_zalo.py).")
     writer, index, fps, start = None, 0, 0.0, time.perf_counter()
     try:
         while True:
@@ -116,10 +122,12 @@ def main() -> None:
             # Webcam dùng đồng hồ thật, video dùng thời gian trong video
             t = time.perf_counter() - start if live else index / video_fps
             persons = tracker(frame)
-            events = detector.update(persons, t)
+            events = alerts(detector.update(persons, t))
             view = draw(np.zeros_like(frame) if args.privacy else frame, persons, detector, fps)
             for e in events:
                 print(f"[{t:7.2f}s] người #{e.person_id}: {e.state.name}", flush=True)
+                if e.state is State.FALLEN:
+                    sending += phone.notify(fall_message(live), cv2.imencode(".jpg", view)[1].tobytes())
                 record(e, view, args.source)
                 if e.state is State.FALLEN and not args.no_show:
                     beep()
@@ -141,6 +149,10 @@ def main() -> None:
         if writer:
             writer.release()
         cv2.destroyAllWindows()
+    for thread in sending:
+        thread.join()
+    if error := phone.status()["error"]:
+        print(f"Lỗi gửi tin Zalo. {error}")
     print(f"Đã xử lý {index} khung hình, tốc độ khoảng {fps:.0f} FPS.")
 
 

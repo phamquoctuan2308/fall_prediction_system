@@ -1,4 +1,4 @@
-"""Chạy YOLO-pose trên UR Fall và Le2i, lưu điểm khớp ra data/keypoints/<tên>.npz.
+"""Chạy YOLO-pose trên mọi video đã tải, lưu điểm khớp ra data/keypoints/<tên>.npz.
 
     python scripts/extract_keypoints.py [--shard 0/2]
 
@@ -15,7 +15,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from falldet.dataset import KEYPOINTS, LE2I, URFALL  # noqa: E402
+from falldet.dataset import CAUCA, EXTERNAL, GMDCSA, KEYPOINTS, LE2I, URFALL  # noqa: E402
 from falldet.pose import PoseTracker  # noqa: E402
 from falldet.video import open_video  # noqa: E402
 
@@ -23,6 +23,13 @@ from falldet.video import open_video  # noqa: E402
 def rgb_half(frame: np.ndarray) -> np.ndarray:
     """Video UR Fall ghép ảnh độ sâu (trái) và RGB (phải); chỉ lấy phần RGB."""
     return frame[:, frame.shape[1] // 2:].copy()
+
+
+def target(path: Path) -> Path:
+    if path.parent == GMDCSA:
+        return EXTERNAL / f"{path.stem}.npz"  # để riêng cho lần kiểm tra cuối
+    prefix = "cauca-" if path.parent == CAUCA else ""
+    return KEYPOINTS / f"{prefix}{path.stem.removesuffix('-cam0')}.npz"
 
 
 def main() -> None:
@@ -34,16 +41,15 @@ def main() -> None:
     args = ap.parse_args()
     i, n = map(int, args.shard.split("/"))
 
-    videos = sorted([*URFALL.glob("*-cam0.mp4"), *LE2I.glob("*.mp4")])[i::n]
+    videos = sorted([*URFALL.glob("*-cam0.mp4"), *LE2I.glob("*.mp4"), *CAUCA.glob("*.avi"), *GMDCSA.glob("*.mp4")])
+    videos = [v for v in videos if args.force or not target(v).exists()][i::n]
     if not videos:
-        raise SystemExit("Chưa có video. Chạy scripts/download_urfall.py và download_le2i.py trước.")
-    KEYPOINTS.mkdir(parents=True, exist_ok=True)
+        raise SystemExit("Không còn video nào cần trích. Nếu chưa tải thì chạy các script download_*.py trước.")
+    EXTERNAL.mkdir(parents=True, exist_ok=True)
     tracker = PoseTracker()
 
     for path in videos:
-        dest = KEYPOINTS / (path.stem.removesuffix("-cam0") + ".npz")
-        if dest.exists() and not args.force:
-            continue
+        dest = target(path)
         tracker.reset()
         cap = open_video(path)
         fps, rows, t, size = cap.get(cv2.CAP_PROP_FPS), [], 0, (0, 0)

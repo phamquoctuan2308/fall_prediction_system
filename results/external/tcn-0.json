@@ -1,0 +1,201 @@
+[
+ {
+  "overall": {
+   "tp": 75,
+   "fn": 3,
+   "fp": 25,
+   "tn": 56,
+   "extra": 0,
+   "alarms": 39,
+   "recall": 0.9615384615384616,
+   "specificity": 0.691358024691358,
+   "precision": 0.75,
+   "f1": 0.8426966292134831,
+   "alarms_per_hour": 109.62973027104074,
+   "delay": 0.9374460431654679
+  },
+  "confirmed": {
+   "tp": 32,
+   "fn": 2,
+   "fp": 13,
+   "tn": 68,
+   "extra": 0,
+   "alarms": 15,
+   "recall": 0.9411764705882353,
+   "specificity": 0.8395061728395061,
+   "precision": 0.7111111111111111,
+   "f1": 0.810126582278481,
+   "alarms_per_hour": 53.41554139025224,
+   "delay": 3.105547340425532
+  },
+  "places": {
+   "gmdcsa24": {
+    "tp": 75,
+    "fn": 3,
+    "fp": 25,
+    "tn": 56,
+    "extra": 0,
+    "alarms": 39,
+    "recall": 0.9615384615384616,
+    "specificity": 0.691358024691358,
+    "precision": 0.75,
+    "f1": 0.8426966292134831,
+    "alarms_per_hour": 109.62973027104074,
+    "delay": 0.9374460431654679
+   }
+  },
+  "missed": [
+   "s1-fall-14",
+   "s4-fall-02",
+   "s4-fall-09"
+  ],
+  "false": [
+   "s1-adl-01",
+   "s1-adl-02",
+   "s1-adl-03",
+   "s1-adl-15",
+   "s1-adl-16",
+   "s2-adl-08",
+   "s2-adl-09",
+   "s2-adl-12",
+   "s2-adl-13",
+   "s2-adl-19",
+   "s2-adl-20",
+   "s2-adl-22",
+   "s3-adl-02",
+   "s3-adl-04",
+   "s3-adl-06",
+   "s3-adl-08",
+   "s3-adl-13",
+   "s3-adl-14",
+   "s3-adl-19",
+   "s4-adl-05",
+   "s4-adl-06",
+   "s4-adl-07",
+   "s4-adl-08",
+   "s4-adl-10",
+   "s4-adl-16"
+  ],
+  "confirmed_missed": [
+   "s1-fall-14",
+   "s4-fall-09"
+  ],
+  "confirmed_false": [
+   "s1-adl-01",
+   "s1-adl-02",
+   "s1-adl-03",
+   "s2-adl-08",
+   "s2-adl-12",
+   "s2-adl-22",
+   "s3-adl-04",
+   "s3-adl-08",
+   "s4-adl-05",
+   "s4-adl-06",
+   "s4-adl-07",
+   "s4-adl-10",
+   "s4-adl-16"
+  ],
+  "name": "tcn",
+  "seed": 0,
+  "thresholds": [
+   0.8499999999999999
+  ]
+ },
+ {
+  "overall": {
+   "tp": 75,
+   "fn": 3,
+   "fp": 20,
+   "tn": 61,
+   "extra": 0,
+   "alarms": 22,
+   "recall": 0.9615384615384616,
+   "specificity": 0.7530864197530864,
+   "precision": 0.7894736842105263,
+   "f1": 0.8670520231213873,
+   "alarms_per_hour": 61.84241194776657,
+   "delay": 1.0667099756690996
+  },
+  "confirmed": {
+   "tp": 32,
+   "fn": 2,
+   "fp": 13,
+   "tn": 68,
+   "extra": 0,
+   "alarms": 15,
+   "recall": 0.9411764705882353,
+   "specificity": 0.8395061728395061,
+   "precision": 0.7111111111111111,
+   "f1": 0.810126582278481,
+   "alarms_per_hour": 53.41554139025224,
+   "delay": 3.112558148148149
+  },
+  "places": {
+   "gmdcsa24": {
+    "tp": 75,
+    "fn": 3,
+    "fp": 20,
+    "tn": 61,
+    "extra": 0,
+    "alarms": 22,
+    "recall": 0.9615384615384616,
+    "specificity": 0.7530864197530864,
+    "precision": 0.7894736842105263,
+    "f1": 0.8670520231213873,
+    "alarms_per_hour": 61.84241194776657,
+    "delay": 1.0667099756690996
+   }
+  },
+  "missed": [
+   "s1-fall-14",
+   "s4-fall-02",
+   "s4-fall-09"
+  ],
+  "false": [
+   "s1-adl-01",
+   "s1-adl-02",
+   "s1-adl-03",
+   "s1-adl-15",
+   "s1-adl-16",
+   "s2-adl-08",
+   "s2-adl-09",
+   "s2-adl-12",
+   "s2-adl-13",
+   "s2-adl-20",
+   "s2-adl-22",
+   "s3-adl-04",
+   "s3-adl-06",
+   "s3-adl-08",
+   "s3-adl-13",
+   "s4-adl-05",
+   "s4-adl-06",
+   "s4-adl-07",
+   "s4-adl-10",
+   "s4-adl-16"
+  ],
+  "confirmed_missed": [
+   "s1-fall-14",
+   "s4-fall-09"
+  ],
+  "confirmed_false": [
+   "s1-adl-01",
+   "s1-adl-02",
+   "s1-adl-03",
+   "s2-adl-08",
+   "s2-adl-12",
+   "s2-adl-22",
+   "s3-adl-04",
+   "s3-adl-08",
+   "s4-adl-05",
+   "s4-adl-06",
+   "s4-adl-07",
+   "s4-adl-10",
+   "s4-adl-16"
+  ],
+  "name": "tcn_lying",
+  "seed": 0,
+  "thresholds": [
+   0.8499999999999999
+  ]
+ }
+]
